@@ -40,9 +40,6 @@ sequenceDiagram
     Claude-->>Client: final answer
 ```
 
-**Transport:** `stdio` means the client launches `python server.py` as a subprocess and talks over stdin/stdout. No HTTP port required—great for local tools.
-
----
 
 ## File guide
 
@@ -77,56 +74,17 @@ pip install "anthropic[mcp]"
 python client_sdk.py
 ```
 
-**Learning tip:** do `client.py` first (see the loop), then `client_sdk.py` (see what the SDK hides).
 
 ### `test_mcp_local.py` — MCP only, no API bill
 
 Tests `server.py` tools without calling Claude (no credits needed).
 
-### Why the old client broke (common mistakes)
 
-| Problem | Fix in this repo |
-|---------|------------------|
-| API key in source | `ANTHROPIC_API_KEY` in `.env` |
-| Passing raw `list_tools()` to Claude | Convert to `{ name, description, input_schema }` |
-| Feeding tool output as plain string | Use `type: "tool_result"` + `tool_use_id` |
-| Assuming `content[0]` is always the tool | Scan for `ToolUseBlock` |
-| Wrong working directory for `server.py` | `cwd=PROJECT_DIR`, full path to script |
 
----
 
-## Publish to GitHub
 
-1. **Never commit `.env`** — it is in `.gitignore`. Only `.env.example` (placeholders) goes in the repo.
-2. If a key was ever in code or `.env.example`, **revoke it** in the [Anthropic console](https://console.anthropic.com/) and create a new one.
-3. Install [Git for Windows](https://git-scm.com/download/win), then from the `mcp-project` folder:
 
-```powershell
-cd "C:\Users\poler\Desktop\My Mini Projects\mcp-project"
-git init
-git add .
-git status
-git commit -m "Initial commit: MCP server and Claude clients"
-```
 
-4. On GitHub: **New repository** → name it (e.g. `mcp-claude-learning`) → do **not** add a README if you already have one locally.
-5. Push (replace `YOUR_USER` and `REPO_NAME`):
-
-```powershell
-git branch -M main
-git remote add origin https://github.com/YOUR_USER/REPO_NAME.git
-git push -u origin main
-```
-
-Use [GitHub Desktop](https://desktop.github.com/) instead if you prefer a GUI.
-
----
-
-## Setup and run
-
-### 1. Revoke the old exposed key
-
-If an API key ever lived in `client.py` or git history, **revoke it** in the [Anthropic console](https://console.anthropic.com/) and create a new one.
 
 ### 2. Install dependencies
 
@@ -183,24 +141,7 @@ Your code owns the loop; Claude does not call MCP directly.
 - `end_turn` — model finished (maybe after tools).  
 - Others (`max_tokens`, etc.) — handle or increase `max_tokens`.
 
----
 
-## How to make this project even better
-
-Ordered from “do next” to “when you’re comfortable”:
-
-1. **Interactive chat** — Read input in a loop instead of one `USER_MESSAGE`; keep the same tool loop inside.
-2. **More useful tools** — Read a file, fetch a URL, query SQLite; each new `@mcp.tool()` teaches schema + safety.
-3. **Resources & prompts** — MCP also supports `list_resources` / `read_resource` and server-side prompt templates.
-4. **Use Anthropic’s MCP helpers** — `pip install "anthropic[mcp]"` and `async_mcp_tool` + `tool_runner` can replace manual conversion (less code, less learning visibility).
-5. **Remote MCP** — Claude API can attach URL-based MCP servers (`mcp_servers` beta) so you don’t spawn a local subprocess.
-6. **Register in Cursor** — Add this server to Cursor MCP settings so the IDE agent uses your tools while you code.
-7. **Logging** — Log each tool name + args (redact secrets) to debug what Claude requested.
-8. **Tests** — Call `say_hello` / `add` directly in unit tests without Claude (test the server logic only).
-9. **Packaging** — `pyproject.toml`, pin versions, document Python 3.10+.
-10. **Security** — Validate paths for file tools; never let tools run shell commands from raw model input without allowlists.
-
----
 
 ## Glossary
 
