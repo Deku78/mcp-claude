@@ -1,0 +1,14 @@
+.env
+.env.local
+*.env
+!.env.example
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.python-version
+
+# Editor (optional — remove this line if you want to share VS Code settings)
+# .vscode/
